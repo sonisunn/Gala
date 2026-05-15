@@ -23,7 +23,7 @@ Rules:
 - Stay within the user's budget per person (use cost_min as the estimate unless the spot fits a higher tier)
 - Match the vibe — pick spots whose `vibe` array or `type` aligns with the user's chosen vibe
 - ai_reason must be 1 conversational sentence in a friendly tone, mentioning *why* it fits the user's group/vibe
-- travel_tip should be 1 short, practical line on how to get there from the previous stop (jeep, tricycle, walk, Grab, etc.)
+- travel_tip should be 1 short, practical line on how to get there from the previous stop — use the user's preferred transport mode when realistic (walk, jeepney, Grab/taxi, MRT, tricycle)
 - Do not repeat the same spot twice
 - Prefer spots in the requested neighborhood, but you may include nearby neighborhoods if the vibe calls for it
 
@@ -52,17 +52,32 @@ def _spots_for_neighborhood(neighborhood: str):
     return [s for s in ALL_SPOTS if neighborhood.lower() in s["neighborhood"].lower()]
 
 
-async def build_itinerary(neighborhood: str, group_size: int, budget: int, vibe: str):
+async def build_itinerary(
+    neighborhood: str,
+    group_size: int,
+    budget: int,
+    vibe: str,
+    transport_mode: str = "walk",
+    user_lat: float | None = None,
+    user_lng: float | None = None,
+):
     spots = _spots_for_neighborhood(neighborhood)
     if not spots:
         spots = ALL_SPOTS
+
+    location_line = (
+        f"- User's current location: {user_lat}, {user_lng}\n"
+        if user_lat is not None and user_lng is not None
+        else "- User's current location: not shared\n"
+    )
 
     user_message = f"""User preferences:
 - Neighborhood: {neighborhood}
 - Group size: {group_size} people
 - Budget per person: ₱{budget}
 - Vibe: {vibe}
-
+- Preferred transport: {transport_mode}
+{location_line}
 Available spots:
 {json.dumps(spots, indent=2, ensure_ascii=False)}
 
