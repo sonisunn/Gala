@@ -2,18 +2,18 @@ import json
 import os
 from pathlib import Path
 
-import anthropic
+import google.generativeai as genai
 from dotenv import load_dotenv
 
 load_dotenv()
 
-client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+genai.configure(api_key=os.getenv("ANTHROPIC_API_KEY"))
 
 SPOTS_PATH = Path(__file__).parent / "spots.json"
 with SPOTS_PATH.open(encoding="utf-8") as f:
     ALL_SPOTS = json.load(f)
 
-MODEL = "claude-sonnet-4-5"
+MODEL = "gemini-flash-latest"
 
 SYSTEM_PROMPT = """You are Gala, a smart tourism assistant for Makati, Philippines.
 Given a user's preferences, generate a JSON day itinerary using ONLY spots from the provided list.
@@ -69,17 +69,14 @@ Available spots:
 Generate a 4-stop day itinerary. Keep the total estimated_cost under ₱{budget}.
 """
 
-    message = client.messages.create(
-        model=MODEL,
-        max_tokens=1500,
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": user_message}],
-    )
+    model = genai.GenerativeModel(MODEL, system_instruction=SYSTEM_PROMPT)
+    response = model.generate_content(user_message)
+    raw = response.text.strip()
 
-    raw = message.content[0].text.strip()
-    # Strip accidental code fences just in case.
+    # Strip accidental code fences.
     if raw.startswith("```"):
         raw = raw.strip("`")
         if raw.startswith("json"):
             raw = raw[4:]
+
     return json.loads(raw)
