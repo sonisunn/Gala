@@ -1,11 +1,70 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Times New Roman", Times, Georgia, serif;
+}
+
 html,
 body,
 #root {
   height: 100%;
+  overflow: hidden;
 }
 
 body {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
+  color: #e8eef4;
+  background: #0a0f14;
+}
+
+.font-serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+
+.glass-inset {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+input[type="range"] {
+  accent-color: #2dd4bf;
+}
+
+select option {
+  background: #111820;
+  color: #e8eef4;
+}
+
+/* Leaflet */
+.leaflet-container {
+  background: #0a0f14;
+  font-family: var(--font-sans);
+}
+
+.gala-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.leaflet-popup-content-wrapper {
+  background: #111820;
+  color: #e8eef4;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+}
+
+.leaflet-popup-tip {
+  background: #111820;
 }
